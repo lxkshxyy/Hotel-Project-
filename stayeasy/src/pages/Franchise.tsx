@@ -17,7 +17,7 @@ import { site } from '../config/site'
 import { supabase } from '../lib/supabase'
 
 /*
- * TRP Hotels franchisee landing page (/franchise).
+ * TRPOTELS franchisee landing page (/franchise).
  * Layout follows the reference partner page Bro sent (hero + callback form, 6-card grid,
  * owner stories, "Let's talk" banner). All copy, art and colours here are our own.
  */
@@ -28,7 +28,7 @@ const YELLOW = '#FFD60A'
 
 const perks: { icon: ReactNode; title: string; text: string }[] = [
   { icon: <HandCoins />, title: 'More bookings, more income', text: 'Fill empty rooms with guests from trphotels.com and our travel-agent network.' },
-  { icon: <ShieldCheck />, title: 'A brand guests trust', text: 'Your hotel carries the TRP Hotels name and the same room standard guests expect in every city.' },
+  { icon: <ShieldCheck />, title: 'A brand guests trust', text: 'Your hotel carries the TRPOTELS name and the same room standard guests expect in every city.' },
   { icon: <Globe />, title: 'Easy hotel software', text: 'Manage rooms, rates, availability and bookings from one simple owner panel.' },
   { icon: <Settings2 />, title: 'Smoother operations', text: 'Simple checklists for clean rooms and quick check-ins, so guests leave happy.' },
   { icon: <Megaphone />, title: 'Marketing that works for you', text: 'We promote your hotel online, in our offers and to corporate customers.' },
@@ -40,7 +40,7 @@ const perks: { icon: ReactNode; title: string; text: string }[] = [
  * optional video link). Remove an entry rather than inventing one.
  */
 const stories: { quote: string; name: string; place: string; photo?: string; video?: string }[] = [
-  { quote: '“[Hotel owner’s quote about joining TRP Hotels]”', name: '[Owner name]', place: '[City], India' },
+  { quote: '“[Hotel owner’s quote about joining TRPOTELS]”', name: '[Owner name]', place: '[City], India' },
   { quote: '“[Second owner’s quote about their results]”', name: '[Owner name]', place: '[City], India' },
 ]
 
@@ -54,7 +54,7 @@ export default function Franchise() {
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'failed'>('idle')
 
   useEffect(() => {
-    document.title = `Become a TRP Hotels franchisee | ${site.name}`
+    document.title = `Become a TRPOTELS franchisee | ${site.name}`
   }, [])
 
   const set = (k: keyof Form) => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -105,10 +105,10 @@ export default function Franchise() {
         <Clouds />
         <div className="relative mx-auto max-w-[1216px] px-4 pt-14 text-center sm:pt-16">
           <h1 className="mx-auto max-w-[620px] text-[30px] leading-[1.3] font-medium tracking-[-0.01em] sm:text-[40px]">
-            Build a profitable hotel business with <span style={{ color: BLUE }}>TRP Hotels</span>
+            Build a profitable hotel business with <span style={{ color: BLUE }}>TRPOTELS</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[520px] text-[15px] leading-6 text-[#1E293B] sm:text-base">
-            Grow revenue, reduce hassle, and give your guests stays they come back for. Join the TRP Hotels family of hotel owners.
+            Grow revenue, reduce hassle, and give your guests stays they come back for. Join the TRPOTELS family of hotel owners.
           </p>
         </div>
         <div className="relative mx-auto h-[250px] max-w-[1216px] sm:h-[330px]">
