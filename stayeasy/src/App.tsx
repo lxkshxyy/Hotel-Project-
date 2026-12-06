@@ -22,6 +22,7 @@ const info = (name: 'Offers' | 'Business' | 'Partner' | 'About' | 'Help' | 'NotF
 
 const Offers = info('Offers')
 const Club = lazy(() => import('./pages/Club'))
+const Franchise = lazy(() => import('./pages/Franchise'))
 const Business = info('Business')
 const Partner = info('Partner')
 const About = info('About')
@@ -71,6 +72,7 @@ const router = createBrowserRouter([
       { path: '/club', element: s(<Club />) },
       { path: '/business', element: s(<Business />) },
       { path: '/partner', element: s(<Partner />) },
+      { path: '/franchise', element: s(<Franchise />) },
       { path: '/about', element: s(<About />) },
       { path: '/help', element: s(<Help />) },
       { path: '/policies', element: <Navigate to="/terms" replace /> },
