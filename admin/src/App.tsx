@@ -1,0 +1,44 @@
+import { Navigate, Route, Routes } from 'react-router-dom'
+import { AdminProvider, useAdmin } from './context/Admin'
+import Layout from './components/Layout'
+import Login from './pages/Login'
+import Overview from './pages/Overview'
+import Approvals from './pages/Approvals'
+import Hotels from './pages/Hotels'
+import Bookings from './pages/Bookings'
+import Tax from './pages/Tax'
+import Owners from './pages/Owners'
+import Performance from './pages/Performance'
+import Activity from './pages/Activity'
+
+function Gate() {
+  const { access, data, error } = useAdmin()
+  if (access === 'checking') return <div className="p-10 text-center font-semibold text-muted">Loading…</div>
+  if (access !== 'admin') return <Login />
+  if (error) return <div className="p-10 text-center font-semibold text-bad">{error}</div>
+  if (!data) return <div className="p-10 text-center font-semibold text-muted">Loading your data…</div>
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Overview />} />
+        <Route path="approvals" element={<Approvals />} />
+        <Route path="approvals/:slug" element={<Approvals />} />
+        <Route path="hotels" element={<Hotels />} />
+        <Route path="bookings" element={<Bookings />} />
+        <Route path="tax" element={<Tax />} />
+        <Route path="owners" element={<Owners />} />
+        <Route path="performance" element={<Performance />} />
+        <Route path="activity" element={<Activity />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default function App() {
+  return (
+    <AdminProvider>
+      <Gate />
+    </AdminProvider>
+  )
+}
