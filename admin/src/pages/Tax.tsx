@@ -1,5 +1,5 @@
 import { useAdmin } from '../context/Admin'
-import { gstinState, isCounted, type Listing } from '../lib/data'
+import { gstinState, misplacedGstin, isCounted, type Listing } from '../lib/data'
 import { rupees } from '../lib/format'
 import { Card, Chip, Empty, PageHead, Stat } from '../components/ui'
 
@@ -36,9 +36,9 @@ export default function Tax() {
               <tbody>
                 {rows.map(({ l, legal, gst, pan, tax, sales }) => (
                   <tr key={l.id}>
-                    <th scope="row">{l.data.basics?.name ?? l.id}<div className="text-xs font-medium text-muted">{l.data.location?.city ?? ''} · {l.status}</div></th>
+                    <th scope="row">{l.data.basics?.name || <span className="text-muted">Untitled draft</span>}<div className="text-xs font-medium text-muted">{l.data.location?.city ?? ''} · {l.status}</div></th>
                     <td>{legal.legalName || <span className="text-muted">—</span>}</td>
-                    <td><div className="font-mono text-xs">{up(legal.gstin) || '—'}</div><Chip tone={gst === 'ok' ? 'good' : gst === 'check' ? 'warn' : 'bad'}>{gst === 'ok' ? 'Format OK' : gst === 'check' ? 'Wrong format' : 'Missing'}</Chip></td>
+                    <td><div className="font-mono text-xs">{up(legal.gstin) || '—'}</div><Chip tone={gst === 'ok' ? 'good' : gst === 'check' ? 'warn' : 'bad'}>{gst === 'ok' ? 'Format OK' : gst === 'check' ? 'Wrong format' : 'Missing'}</Chip>{gst !== 'ok' && misplacedGstin(legal) && <div className="mt-1 text-xs font-semibold text-warn">A GSTIN was typed in another field</div>}</td>
                     <td className="font-mono text-xs">{pan ? `${pan.slice(0, 3)}•••${pan.slice(-2)}` : '—'}</td>
                     <td>{rupees(sales)}</td>
                     <td><b>{rupees(tax)}</b></td>

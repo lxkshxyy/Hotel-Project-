@@ -184,6 +184,12 @@ export function checklist(hotel: Hotel, listing: Listing | undefined, data: Admi
   const v = (kind: string) => data.verifications.find((x) => x.listingId === listing?.id && x.kind === kind)
   const payout = data.payouts.find((p) => p.listingId === listing?.id)
   const priced = rooms.filter((r) => Number(r.price) > 0)
+  const latRaw = loc.lat ?? hotel.data.lat
+  const lngRaw = loc.lng ?? hotel.data.lng
+  const lat = latRaw == null || latRaw === '' ? null : Number(latRaw)
+  const lng = lngRaw == null || lngRaw === '' ? null : Number(lngRaw)
+  // Rough box around India, catches pins dropped in the wrong place (e.g. a minus sign)
+  const inIndia = lat != null && lat >= 6 && lat <= 37.5 && (lng == null || (lng >= 68 && lng <= 97.5))
 
   const gst = gstinState(legal.gstin)
   const pan = up(legal.pan)
@@ -191,7 +197,7 @@ export function checklist(hotel: Hotel, listing: Listing | undefined, data: Admi
 
   const out: Check[] = [
     { label: 'Property name & description', state: (basics.name || hotel.name) && (basics.description || hotel.data.description) ? 'ok' : 'missing', detail: basics.propertyType || '' },
-    { label: 'Address & map pin', state: (loc.address || hotel.data.address) && (loc.lat ?? hotel.data.lat) ? (loc.addressConfirmed === false ? 'check' : 'ok') : 'missing', detail: [loc.area, loc.city, loc.pincode].filter(Boolean).join(', ') },
+    { label: 'Address & map pin', state: !(loc.address || hotel.data.address) || lat == null ? 'missing' : !inIndia ? 'check' : loc.addressConfirmed === false ? 'check' : 'ok', detail: lat != null && !inIndia ? 'Map pin is outside India' : [loc.area, loc.city, loc.pincode].filter(Boolean).join(', ') },
     { label: 'Photos (at least 10)', state: photos.length >= 10 ? 'ok' : photos.length ? 'check' : 'missing', detail: `${photos.length} added` },
     { label: 'Room types & prices', state: rooms.length && priced.length === rooms.length ? 'ok' : rooms.length ? 'check' : 'missing', detail: `${rooms.length} room type${rooms.length === 1 ? '' : 's'}` },
     { label: 'Policies (check-in, cancellation)', state: l.policies?.checkIn && l.policies?.cancellation ? 'ok' : listing ? 'missing' : 'check', detail: l.policies?.checkIn ? `Check-in ${l.policies.checkIn}` : '' },
@@ -202,6 +208,12 @@ export function checklist(hotel: Hotel, listing: Listing | undefined, data: Admi
     { label: 'Partner agreement accepted', state: legal.agreed ? 'ok' : 'missing', detail: legal.legalName || '' },
   ]
   return out
+}
+
+/** True when a GSTIN-shaped value sits in another legal field (e.g. typed into Legal name). */
+export function misplacedGstin(legal: Json): boolean {
+  const re = /\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b/i
+  return Object.entries(legal ?? {}).some(([k, v]) => k !== 'gstin' && typeof v === 'string' && re.test(v))
 }
 
 export const doneCount = (c: Check[]) => c.filter((x) => x.state === 'ok').length

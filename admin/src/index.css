@@ -16,8 +16,10 @@
 
 html, body { background: var(--color-page); color: var(--color-ink); }
 body { margin: 0; -webkit-font-smoothing: antialiased; }
-a { color: var(--color-navy); }
-a:hover { color: #d9481f; }
+@layer base {
+  a { color: var(--color-navy); }
+  a:hover { color: #d9481f; }
+}
 :focus-visible { outline: 3px solid var(--color-ember); outline-offset: 2px; }
 
 /* Plain, minimal surfaces */
