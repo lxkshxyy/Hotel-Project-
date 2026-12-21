@@ -3,7 +3,7 @@ import { BarChart3, Building2, CalendarDays, CircleCheck, History, LayoutGrid, L
 import { useAdmin } from '../context/Admin'
 
 export default function Layout() {
-  const { data, session, signOut, reload, loading } = useAdmin()
+  const { data, signOut, reload, loading } = useAdmin()
   const waiting = data?.hotels.filter((h) => h.approval === 'pending').length ?? 0
   const items = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
@@ -41,8 +41,8 @@ export default function Layout() {
         ))}
         <div className="mt-auto flex items-center gap-2.5 border-t border-white/10 px-3 pt-4">
           <div className="min-w-0 flex-1">
-            <div className="truncate text-sm font-bold text-white">{session?.user.email}</div>
-            <div className="text-xs text-[#9FB2CF]">Admin</div>
+            <div className="truncate text-sm font-bold text-white">Admin</div>
+            <div className="text-xs text-[#9FB2CF]">Signed in</div>
           </div>
           <button type="button" onClick={() => void reload()} aria-label="Refresh data" title="Refresh data" className="rounded-lg p-2 text-[#C7D3E6] hover:bg-white/10 hover:text-white">
             <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />

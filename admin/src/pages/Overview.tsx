@@ -12,14 +12,13 @@ const SITES = [
 ] as const
 
 export default function Overview() {
-  const { data, session } = useAdmin()
+  const { data } = useAdmin()
   const nav = useNavigate()
   const [site, setSite] = useState<(typeof SITES)[number]['id']>('all')
   const d = data!
 
   const hour = new Date().getHours()
   const hello = hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'
-  const name = session?.user.email?.split('@')[0] ?? 'Admin'
 
   const s = useMemo(() => {
     const since = Date.now() - 30 * 864e5
@@ -40,7 +39,7 @@ export default function Overview() {
   return (
     <>
       <PageHead
-        title={`${hello}, ${name}`}
+        title={hello}
         sub={s.pending.length ? <><b className="text-[#D9481F]">{s.pending.length} hotel{s.pending.length > 1 ? 's are' : ' is'}</b> waiting for your approval before going live on trpotels.com</> : 'No hotels are waiting for approval.'}
         right={
           <div role="group" aria-label="Website" className="flex gap-1 rounded-[14px] border border-line bg-white p-1">

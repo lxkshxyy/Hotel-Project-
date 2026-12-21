@@ -136,7 +136,7 @@ function Review({ hotel }: { hotel: Hotel }) {
 
       {hotel.reviewedAt && (
         <p className="m-0 rounded-xl bg-[#F6F7FA] p-3 text-xs font-medium text-muted">
-          Last decision {day(hotel.reviewedAt)} by {hotel.reviewedBy ?? '—'}{hotel.approvalNote ? `: “${hotel.approvalNote}”` : ''}
+          Last decision {day(hotel.reviewedAt)}{hotel.approvalNote ? `: “${hotel.approvalNote}”` : ''}
         </p>
       )}
 
