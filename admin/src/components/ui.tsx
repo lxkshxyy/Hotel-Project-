@@ -1,12 +1,14 @@
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import type { Approval, CheckState } from '../lib/data'
+import { Thumb } from './Layout'
 
-export function PageHead({ title, sub, right }: { title: string; sub?: ReactNode; right?: ReactNode }) {
+export function PageHead({ title, sub, right, eyebrow }: { title: string; sub?: ReactNode; right?: ReactNode; eyebrow?: string }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="m-0 text-[32px] font-extrabold tracking-tight text-ink">{title}</h1>
-        {sub && <p className="mt-1.5 text-[15px] font-medium text-muted">{sub}</p>}
+        {eyebrow && <div className="mb-1 text-[12px] font-bold tracking-[.08em] text-[#D9481F] uppercase">{eyebrow}</div>}
+        <h1 className="m-0 text-[30px] leading-tight font-extrabold tracking-[-.02em] text-ink md:text-[34px]">{title}</h1>
+        {sub && <p className="mt-1.5 mb-0 text-[15px] font-medium text-muted">{sub}</p>}
       </div>
       {right}
     </header>
@@ -17,8 +19,8 @@ export function Card({ title, right, children, className = '' }: { title?: strin
   return (
     <section className={`card ${className}`}>
       {title && (
-        <div className="flex flex-wrap items-center justify-between gap-3 px-[18px] pt-5 pb-2.5">
-          <h2 className="m-0 text-xl font-extrabold">{title}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-4">
+          <h2 className="m-0 text-[19px] font-extrabold tracking-[-.01em]">{title}</h2>
           {right}
         </div>
       )}
@@ -27,13 +29,17 @@ export function Card({ title, right, children, className = '' }: { title?: strin
   )
 }
 
-export function Stat({ label, value, note, tone, tip }: { label: string; value: ReactNode; note?: ReactNode; tone?: 'ember' | 'warn'; tip?: ReactNode }) {
+export function Stat({ label, value, note, tone, tip, icon: Icon }: { label: string; value: ReactNode; note?: ReactNode; tone?: 'ember' | 'warn'; tip?: ReactNode; icon?: ComponentType<{ size?: number }> }) {
   const color = tone === 'ember' ? 'text-[#D9481F]' : tone === 'warn' ? 'text-[#B54708]' : 'text-ink'
+  const tile = tone === 'ember' ? 'bg-[#FFEDE6] text-[#D9481F]' : tone === 'warn' ? 'bg-[#FFF3DC] text-[#B54708]' : 'bg-[#EAF0F8] text-navy'
   return (
-    <div className="card tip p-5" tabIndex={tip ? 0 : undefined}>
-      <div className="text-[13px] font-semibold text-muted">{label}</div>
-      <div className={`mt-2 text-[34px] font-extrabold tracking-tight ${color}`}>{value}</div>
-      {note && <div className="text-xs font-semibold text-muted">{note}</div>}
+    <div className="card tip flex flex-col p-5" tabIndex={tip ? 0 : undefined}>
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[13px] font-semibold text-muted">{label}</div>
+        {Icon && <span aria-hidden className={`flex h-9 w-9 items-center justify-center rounded-xl ${tile}`}><Icon size={18} /></span>}
+      </div>
+      <div className={`mt-3 text-[34px] leading-none font-extrabold tracking-[-.02em] ${color}`}>{value}</div>
+      {note && <div className="mt-2.5 text-xs font-semibold text-muted">{note}</div>}
       {tip && <div className="pop" role="tooltip">{tip}</div>}
     </div>
   )
@@ -48,7 +54,7 @@ const APPROVAL: Record<Approval, [string, string]> = {
 
 export function ApprovalChip({ a }: { a: Approval }) {
   const [t, c] = APPROVAL[a]
-  return <span className={`chip ${c}`}>{t}</span>
+  return <span className={`chip dot ${c}`}>{t}</span>
 }
 
 export function Chip({ tone, children }: { tone: 'good' | 'warn' | 'bad' | 'plain'; children: ReactNode }) {
@@ -77,9 +83,22 @@ export function DoneBar({ done, total, missing }: { done: number; total: number;
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="px-[18px] py-10 text-center text-sm font-medium text-muted">{children}</div>
+  return <div className="px-5 py-12 text-center text-sm font-medium text-muted">{children}</div>
 }
 
 export function TableBox({ children }: { children: ReactNode }) {
   return <div className="overflow-x-auto pb-1">{children}</div>
+}
+
+/** Hotel name with its cover photo, for table rows. */
+export function HotelCell({ name, city, photo }: { name: string; city?: string; photo?: string }) {
+  return (
+    <span className="flex items-center gap-3">
+      <Thumb src={photo} name={name} size={40} />
+      <span className="min-w-0">
+        <span className="block font-bold">{name}</span>
+        {city && <span className="block text-xs font-medium text-muted">{city}</span>}
+      </span>
+    </span>
+  )
 }

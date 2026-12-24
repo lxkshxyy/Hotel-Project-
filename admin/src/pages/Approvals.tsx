@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink, Pencil } from 'lucide-react'
 import { useAdmin } from '../context/Admin'
+import { Thumb } from '../components/Layout'
 import { checklist, doneCount, listingFor, ownerFor, reviewHotel, type Approval, type Hotel } from '../lib/data'
 import { ago, day } from '../lib/format'
 import { mainSiteUrl } from '../lib/supabase'
@@ -37,7 +38,7 @@ export default function Approvals() {
         </p>
       )}
 
-      <div role="tablist" aria-label="Approval status" className="flex flex-wrap gap-1 self-start rounded-[14px] border border-line bg-white p-1">
+      <div role="tablist" aria-label="Approval status" className="seg self-start">
         {TABS.map((t) => {
           const n = d.hotels.filter((h) => h.approval === t.id).length
           return (
@@ -60,7 +61,7 @@ export default function Approvals() {
                   const on = current?.slug === h.slug
                   return (
                     <tr key={h.slug} className="clickable" style={on ? { background: 'rgba(228,87,46,.06)' } : undefined} onClick={() => nav(`/approvals/${h.slug}`)}>
-                      <th scope="row"><Link to={`/approvals/${h.slug}`} className="no-underline" onClick={(e) => e.stopPropagation()}>{h.name}</Link><div className="text-xs font-medium text-muted">{h.city}</div></th>
+                      <th scope="row"><span className="flex items-center gap-3"><Thumb src={h.data?.photos?.[0]} name={h.name} size={40} /><span className="min-w-0"><Link to={`/approvals/${h.slug}`} className="block font-bold no-underline" onClick={(e) => e.stopPropagation()}>{h.name}</Link><span className="block text-xs font-medium text-muted">{h.city}</span></span></span></th>
                       <td>{ago(h.updatedAt)}</td>
                       <td><DoneBar done={doneCount(c)} total={c.length} missing={c.filter((x) => x.state !== 'ok').map((x) => x.label)} /></td>
                       <td>{h.published ? <Chip tone="good">Owner turned on</Chip> : <Chip tone="plain">Draft / paused</Chip>}</td>

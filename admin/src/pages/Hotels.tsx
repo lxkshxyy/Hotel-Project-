@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAdmin } from '../context/Admin'
 import { checklist, doneCount, listingFor, ownerFor } from '../lib/data'
 import { ago } from '../lib/format'
-import { ApprovalChip, Card, Chip, DoneBar, Empty, PageHead } from '../components/ui'
+import { ApprovalChip, Card, Chip, DoneBar, Empty, PageHead, HotelCell } from '../components/ui'
 
 export default function Hotels() {
   const { data } = useAdmin()
@@ -29,7 +29,7 @@ export default function Hotels() {
                 const o = ownerFor(h, d)
                 return (
                   <tr key={h.slug} className="clickable" onClick={() => nav(`/approvals/${h.slug}`)}>
-                    <th scope="row">{h.name}<div className="text-xs font-medium text-muted">{h.city}</div></th>
+                    <th scope="row"><HotelCell name={h.name} city={h.city} photo={h.data?.photos?.[0]} /></th>
                     <td>{o?.fullName ?? <span className="text-muted">—</span>}</td>
                     <td><DoneBar done={doneCount(c)} total={c.length} missing={c.filter((x) => x.state !== 'ok').map((x) => x.label)} /></td>
                     <td><ApprovalChip a={h.approval} /></td>

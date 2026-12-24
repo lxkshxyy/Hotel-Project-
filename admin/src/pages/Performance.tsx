@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useAdmin } from '../context/Admin'
 import { perfFor } from '../lib/data'
 import { pct, rupees } from '../lib/format'
-import { Card, Empty, PageHead } from '../components/ui'
+import { Card, Empty, PageHead, HotelCell } from '../components/ui'
 
 const RANGES = [{ d: 30, l: '30 days' }, { d: 90, l: '90 days' }, { d: 3650, l: 'All time' }]
 
@@ -18,7 +18,7 @@ export default function Performance() {
     <>
       <PageHead title="Performance" sub="How each approved hotel is doing, ranked by revenue."
         right={
-          <div role="group" aria-label="Period" className="flex gap-1 rounded-[14px] border border-line bg-white p-1">
+          <div role="group" aria-label="Period" className="seg">
             {RANGES.map((r) => (
               <button key={r.d} type="button" aria-pressed={range === r.d} onClick={() => setRange(r.d)}
                 className={`h-10 rounded-[10px] px-3.5 text-[13px] ${range === r.d ? 'bg-navy font-bold text-white' : 'font-semibold text-[#334A68]'}`}>{r.l}</button>
@@ -36,7 +36,7 @@ export default function Performance() {
                   return (
                     <tr key={h.slug}>
                       <td className="font-bold text-muted">{i + 1}</td>
-                      <th scope="row">{h.name}<div className="text-xs font-medium text-muted">{h.city}</div></th>
+                      <th scope="row"><HotelCell name={h.name} city={h.city} photo={h.data?.photos?.[0]} /></th>
                       <td>{p.bookings}</td><td>{p.nights}</td><td><b>{rupees(p.revenue)}</b></td>
                       <td className={cancel >= 15 ? 'font-bold text-bad' : ''}>{p.bookings + p.cancelled ? `${cancel}%` : '—'}</td>
                       <td>{p.rating ? `★ ${p.rating.toFixed(1)} (${p.reviews})` : <span className="text-muted">No reviews</span>}</td>
