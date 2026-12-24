@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAdmin } from '../context/Admin'
 import { checklist, doneCount, listingFor, ownerFor } from '../lib/data'
 import { ago } from '../lib/format'
@@ -22,7 +22,7 @@ export default function Hotels() {
       <Card>
         {rows.length === 0 ? <Empty>No hotels match.</Empty> : (
           <table className="t">
-            <thead><tr><th scope="col" style={{ width: '28%' }}>Hotel</th><th scope="col" style={{ width: '16%' }}>Owner</th><th scope="col" style={{ width: '18%' }}>Details filled</th><th scope="col" style={{ width: '14%' }}>Approval</th><th scope="col" style={{ width: '12%' }}>On site</th><th scope="col" style={{ width: '12%' }}>Updated</th></tr></thead>
+            <thead><tr><th scope="col" style={{ width: '28%' }}>Hotel</th><th scope="col" style={{ width: '16%' }}>Owner</th><th scope="col" style={{ width: '18%' }}>Details filled</th><th scope="col" style={{ width: '14%' }}>Approval</th><th scope="col" style={{ width: '12%' }}>On site</th><th scope="col" style={{ width: '12%' }}>Updated</th><th scope="col"><span className="sr-only">Edit</span></th></tr></thead>
             <tbody>
               {rows.map((h) => {
                 const c = checklist(h, listingFor(h, d), d)
@@ -35,6 +35,7 @@ export default function Hotels() {
                     <td><ApprovalChip a={h.approval} /></td>
                     <td>{h.published && h.approval === 'approved' ? <Chip tone="good">Live</Chip> : <Chip tone="plain">Hidden</Chip>}</td>
                     <td>{ago(h.updatedAt)}</td>
+                    <td><Link to={`/hotels/${h.slug}/edit`} onClick={(e) => e.stopPropagation()} className="font-bold">Edit</Link></td>
                   </tr>
                 )
               })}

@@ -2,7 +2,7 @@ import { useAdmin } from '../context/Admin'
 import { day } from '../lib/format'
 import { Card, Empty, PageHead } from '../components/ui'
 
-const WORD: Record<string, string> = { approved: 'Approved', changes: 'Asked for changes', rejected: 'Rejected / took down', pending: 'Moved back to waiting' }
+const WORD: Record<string, string> = { approved: 'Approved', changes: 'Asked for changes', rejected: 'Rejected / took down', pending: 'Moved back to waiting', edited: 'Edited details' }
 
 export default function Activity() {
   const { data } = useAdmin()

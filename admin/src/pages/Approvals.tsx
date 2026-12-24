@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, Pencil } from 'lucide-react'
 import { useAdmin } from '../context/Admin'
 import { checklist, doneCount, listingFor, ownerFor, reviewHotel, type Approval, type Hotel } from '../lib/data'
 import { ago, day } from '../lib/format'
@@ -111,7 +111,10 @@ function Review({ hotel }: { hotel: Hotel }) {
           <h2 className="m-0 mt-0.5 text-xl font-extrabold">{hotel.name}</h2>
           <div className="text-[13px] font-medium text-muted">{[hotel.city, owner?.fullName, owner?.phone].filter(Boolean).join(' · ')}</div>
         </div>
-        <ApprovalChip a={hotel.approval} />
+        <div className="flex flex-col items-end gap-2">
+          <ApprovalChip a={hotel.approval} />
+          <Link to={`/hotels/${hotel.slug}/edit`} className="gb inline-flex h-9 items-center gap-1.5 px-3 text-[13px] text-navy no-underline"><Pencil size={14} aria-hidden /> Edit details</Link>
+        </div>
       </div>
 
       {photos.length > 0 && (
