@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AdminProvider, useAdmin } from './context/Admin'
 import Layout from './components/Layout'
@@ -10,7 +11,8 @@ import Tax from './pages/Tax'
 import Owners from './pages/Owners'
 import Performance from './pages/Performance'
 import Activity from './pages/Activity'
-import EditHotel from './pages/EditHotel'
+// The edit page carries InnDesk's long amenity and rule lists, so it loads only when opened.
+const EditHotel = lazy(() => import('./pages/EditHotel'))
 
 function Gate() {
   const { access, data, error } = useAdmin()
@@ -25,7 +27,7 @@ function Gate() {
         <Route path="approvals" element={<Approvals />} />
         <Route path="approvals/:slug" element={<Approvals />} />
         <Route path="hotels" element={<Hotels />} />
-        <Route path="hotels/:slug/edit" element={<EditHotel />} />
+        <Route path="hotels/:slug/edit" element={<Suspense fallback={<p className="text-sm font-semibold text-muted">Opening the editor…</p>}><EditHotel /></Suspense>} />
         <Route path="bookings" element={<Bookings />} />
         <Route path="tax" element={<Tax />} />
         <Route path="owners" element={<Owners />} />
