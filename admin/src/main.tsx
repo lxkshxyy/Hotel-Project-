@@ -1,16 +1,17 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, HashRouter } from 'react-router-dom'
+import { BrowserRouter, MemoryRouter } from 'react-router-dom'
 import App from './App'
 import './index.css'
 
-// The offline demo file has no server to send every address to index.html, so it keeps the page in the # part.
-const Router = import.meta.env.VITE_DEMO === '1' ? HashRouter : BrowserRouter
+const root = createRoot(document.getElementById('root')!)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <Router>
-      <App />
-    </Router>
-  </StrictMode>,
-)
+if (import.meta.env.VITE_DEMO === '1') {
+  // The offline demo file can open inside a sandboxed preview whose address (about:srcdoc) can't be parsed as a URL,
+  // so the demo keeps its page in memory. It still starts on a page given after # when the file is opened in a browser.
+  let start = '/'
+  try { start = location.hash.replace(/^#/, '') || '/' } catch { /* no readable address */ }
+  root.render(<StrictMode><MemoryRouter initialEntries={[start]}><App /></MemoryRouter></StrictMode>)
+} else {
+  root.render(<StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>)
+}
