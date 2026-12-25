@@ -64,7 +64,7 @@ export default function Approvals() {
                       <th scope="row"><span className="flex items-center gap-3"><Thumb src={h.data?.photos?.[0]} name={h.name} size={40} /><span className="min-w-0"><Link to={`/approvals/${h.slug}`} className="block font-bold no-underline" onClick={(e) => e.stopPropagation()}>{h.name}</Link><span className="block text-xs font-medium text-muted">{h.city}</span></span></span></th>
                       <td>{ago(h.updatedAt)}</td>
                       <td><DoneBar done={doneCount(c)} total={c.length} missing={c.filter((x) => x.state !== 'ok').map((x) => x.label)} /></td>
-                      <td>{h.published ? <Chip tone="good">Owner turned on</Chip> : <Chip tone="plain">Draft / paused</Chip>}</td>
+                      <td>{h.published ? <Chip tone="good">Turned on</Chip> : <Chip tone="plain">Draft / paused</Chip>}</td>
                     </tr>
                   )
                 })}
@@ -110,7 +110,7 @@ function Review({ hotel }: { hotel: Hotel }) {
         <div>
           <div className="text-[13px] font-semibold text-muted">Reviewing</div>
           <h2 className="m-0 mt-0.5 text-xl font-extrabold">{hotel.name}</h2>
-          <div className="text-[13px] font-medium text-muted">{[hotel.city, owner?.fullName, owner?.phone].filter(Boolean).join(' · ')}</div>
+          <div className="text-[13px] font-medium text-muted">{[hotel.city, owner?.fullName, owner?.email, owner?.phone].filter(Boolean).join(' · ')}</div>
         </div>
         <div className="flex flex-col items-end gap-2">
           <ApprovalChip a={hotel.approval} />

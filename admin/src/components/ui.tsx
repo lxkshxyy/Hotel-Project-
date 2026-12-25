@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from 'react'
-import type { Approval, CheckState } from '../lib/data'
+import type { Access, Approval, CheckState, Owner } from '../lib/data'
 import { Thumb } from './Layout'
 
 export function PageHead({ title, sub, right, eyebrow }: { title: string; sub?: ReactNode; right?: ReactNode; eyebrow?: string }) {
@@ -17,7 +17,7 @@ export function PageHead({ title, sub, right, eyebrow }: { title: string; sub?: 
 
 export function Card({ title, right, children, className = '' }: { title?: string; right?: ReactNode; children: ReactNode; className?: string }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card ${title ? '' : 'no-title'} ${className}`}>
       {title && (
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 pb-4">
           <h2 className="m-0 text-[19px] font-extrabold tracking-[-.01em]">{title}</h2>
@@ -60,6 +60,33 @@ export function ApprovalChip({ a }: { a: Approval }) {
 export function Chip({ tone, children }: { tone: 'good' | 'warn' | 'bad' | 'plain'; children: ReactNode }) {
   const c = { good: 'bg-[#DDF5E7] text-[#137A45]', warn: 'bg-[#FFEFD2] text-[#8A4B00]', bad: 'bg-[#FDE3E1] text-[#B42318]', plain: 'bg-[#EEF1F6] text-[#334A68]' }[tone]
   return <span className={`chip ${c}`}>{children}</span>
+}
+
+const ACCESS: Record<Access, [string, string]> = {
+  admin: ['Full access', 'bg-[#E8EEF8] text-[#0F2A4A]'],
+  approved: ['Has access', 'bg-[#DDF5E7] text-[#137A45]'],
+  waiting: ['Waiting', 'bg-[#FFEFD2] text-[#8A4B00]'],
+  blocked: ['Removed', 'bg-[#FDE3E1] text-[#B42318]'],
+}
+
+export function AccessChip({ a }: { a: Access }) {
+  const [t, c] = ACCESS[a]
+  return <span className={`chip dot ${c}`}>{t}</span>
+}
+
+/** Name and sign-in email of the person who uses an InnDesk login. */
+export function PersonCell({ o, plain }: { o?: Owner; plain?: boolean }) {
+  if (!o) return <span className="text-muted">—</span>
+  const name = o.fullName || o.email?.split('@')[0] || 'No name'
+  return (
+    <span className="flex items-center gap-3">
+      {!plain && <Thumb name={name} size={40} />}
+      <span className="min-w-0">
+        <span className="block font-bold">{name}</span>
+        {o.email && <span className="block text-xs font-medium break-all text-muted">{o.email}</span>}
+      </span>
+    </span>
+  )
 }
 
 export const stateTone = (s: CheckState) => (s === 'ok' ? 'good' : s === 'check' ? 'warn' : 'bad') as 'good' | 'warn' | 'bad'

@@ -102,7 +102,7 @@ function Editor({ slug }: { slug: string }) {
         <Link to={`/approvals/${slug}`} className="inline-flex items-center gap-1.5 text-sm font-bold no-underline"><ArrowLeft size={16} aria-hidden /> Back to review</Link>
       </div>
       <PageHead title={`Edit ${hotel.name}`}
-        sub={<>Changes show on trpotels.com straight away{lite ? '' : ' and in the owner’s InnDesk'}.{owner?.fullName ? ` Listing owner: ${owner.fullName}.` : ''}</>}
+        sub={<>Changes show on trpotels.com straight away{lite ? '' : ' and in the owner’s InnDesk'}.{owner?.fullName ? ` Listed by ${owner.fullName}${owner.email ? ` (${owner.email})` : ''}.` : ''}</>}
         right={saveBtn} />
 
       {msg && (

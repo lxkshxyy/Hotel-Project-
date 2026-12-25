@@ -38,6 +38,13 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
       const h = (data.hotels ?? []).find((x) => x.slug === body.p_slug)
       if (h) Object.assign(h, { approval: body.p_decision, approval_note: body.p_note ?? null, reviewed_at: new Date().toISOString(), reviewed_by: 'admin' })
     }
+    if (p.endsWith('/admin_team')) return json(structuredClone(data.admin_team ?? []))
+    if (p.endsWith('/admin_set_access')) {
+      const t = (data.admin_team ?? []).find((x) => x.id === body.p_user)
+      const at = new Date().toISOString()
+      if (t) Object.assign(t, { status: body.p_status, decided_at: at })
+      data.admin_actions = [{ id: Date.now(), action: body.p_status === 'approved' ? 'access_given' : 'access_removed', note: `${t?.full_name} · ${t?.email}`, created_at: at }, ...(data.admin_actions ?? [])]
+    }
     return new Response(null, { status: 204 })
   }
   if (p.includes('/storage/')) return json({ message: 'Photo upload is switched off in the demo.' }, 400)

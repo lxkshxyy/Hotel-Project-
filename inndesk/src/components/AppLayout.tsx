@@ -8,6 +8,7 @@ import { useListings } from '../lib/hooks'
 import { propertyMenu, type MenuItem } from '../lib/propertyMenu'
 import { listDisputes } from '../lib/store'
 import { isDemoMode } from '../lib/supabase'
+import { AccessGate } from './AccessGate'
 import { ChangePassword } from './Auth'
 import { UnsavedGuard } from './DiscardDialog'
 import { NavIcon } from './navIcons'
@@ -25,7 +26,7 @@ export function RequireOwner({ children }: { children: ReactNode }) {
   if (loading) return <Spinner />
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />
   if (!owner) return <Spinner label="Setting up your account" />
-  return <>{children}</>
+  return <AccessGate>{children}</AccessGate>
 }
 
 function ProfileMenu() {

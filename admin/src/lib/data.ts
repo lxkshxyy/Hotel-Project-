@@ -30,8 +30,17 @@ export interface Listing {
   data: Json
 }
 
+/** 'admin' has full access; everyone else who signs in to InnDesk waits until an admin approves them. */
+export type Access = 'admin' | 'approved' | 'waiting' | 'blocked'
+
+/** A login on InnDesk: the person who lists and updates hotels. */
 export interface Owner {
   id: string
+  /** Sign-in email and access need supabase/team-access.sql; null until it has been run. */
+  email: string | null
+  access: Access | null
+  lastSignIn: string | null
+  decidedAt: string | null
   fullName: string | null
   phone: string | null
   businessName: string | null
@@ -99,6 +108,8 @@ export interface AdminData {
   payouts: PayoutAccount[]
   reviews: Review[]
   actions: Action[]
+  /** false until supabase/team-access.sql has been run. */
+  teamReady: boolean
   /** Tables the signed-in account could not read (before admin.sql, or a missing table). */
   blocked: string[]
 }
@@ -116,7 +127,8 @@ async function read<T>(table: string, blocked: string[], map: (r: Json) => T, or
 
 export async function loadAll(): Promise<AdminData> {
   const blocked: string[] = []
-  const [hotels, listings, owners, bookings, verifications, payouts, reviews, actions] = await Promise.all([
+  const [team, hotels, listings, ownerRows, bookings, verifications, payouts, reviews, actions] = await Promise.all([
+    supabase.rpc('admin_team'),
     read<Hotel>('hotels', blocked, (r) => ({
       slug: r.slug,
       name: r.name ?? r.data?.name ?? r.slug,
@@ -133,7 +145,7 @@ export async function loadAll(): Promise<AdminData> {
       data: r.data ?? {},
     }), 'updated_at'),
     read<Listing>('partner_listings', blocked, (r) => ({ id: r.id, ownerId: r.owner_id, slug: r.slug, status: r.status, updatedAt: r.updated_at, data: r.data ?? {} }), 'updated_at'),
-    read<Owner>('partner_owners', blocked, (r) => ({ id: r.id, fullName: r.full_name, phone: r.phone, businessName: r.business_name, gstin: r.gstin, createdAt: r.created_at }), 'created_at'),
+    read<Owner>('partner_owners', blocked, (r) => ({ id: r.id, email: null, access: null, lastSignIn: null, decidedAt: null, fullName: r.full_name, phone: r.phone, businessName: r.business_name, gstin: r.gstin, createdAt: r.created_at }), 'created_at'),
     read<Booking>('bookings', blocked, (r) => ({
       id: r.id, hotelSlug: r.hotel_slug, hotelName: r.hotel_name, hotelCity: r.hotel_city, checkIn: r.check_in, checkOut: r.check_out,
       nights: r.nights ?? 1, rooms: r.rooms ?? 1, guests: r.guests ?? 1, guestName: r.guest_name ?? '', payMode: r.pay_mode ?? '',
@@ -145,11 +157,23 @@ export async function loadAll(): Promise<AdminData> {
     read<Review>('reviews', blocked, (r) => ({ hotelSlug: r.hotel_slug, rating: r.rating, createdAt: r.created_at })),
     read<Action>('admin_actions', blocked, (r) => ({ id: r.id, adminEmail: r.admin_email, hotelSlug: r.hotel_slug, action: r.action, note: r.note, createdAt: r.created_at }), 'created_at'),
   ])
-  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, blocked }
+  // Only a missing function means the setup is not done; any other failure must be seen, not hidden.
+  if (team.error && !/could not find|does not exist/i.test(team.error.message)) throw new Error(team.error.message)
+  const byId = new Map<string, Json>(((team.data ?? []) as Json[]).map((t) => [t.id, t]))
+  const owners = ownerRows.map((o) => {
+    const t = byId.get(o.id)
+    return t ? { ...o, email: t.email, fullName: t.full_name ?? o.fullName, access: t.status as Access, lastSignIn: t.last_sign_in_at, decidedAt: t.decided_at } : o
+  })
+  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, teamReady: !team.error, blocked }
 }
 
 export async function reviewHotel(slug: string, decision: Approval, note: string) {
   const { error } = await supabase.rpc('admin_review_hotel', { p_slug: slug, p_decision: decision, p_note: note })
+  if (error) throw new Error(error.message)
+}
+
+export async function setAccess(userId: string, status: 'approved' | 'blocked') {
+  const { error } = await supabase.rpc('admin_set_access', { p_user: userId, p_status: status })
   if (error) throw new Error(error.message)
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { BarChart3, Building2, CalendarDays, CircleCheck, History, LayoutGrid, LogOut, Menu, Receipt, RefreshCw, Search, Users } from 'lucide-react'
+import { BarChart3, Building2, CalendarDays, CircleCheck, History, KeyRound, LayoutGrid, LogOut, Menu, Receipt, RefreshCw, Search, Users } from 'lucide-react'
 import { useAdmin } from '../context/Admin'
 import { demo } from '../lib/supabase'
 
@@ -13,13 +13,15 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   const waiting = data?.hotels.filter((h) => h.approval === 'pending').length ?? 0
+  const asking = data?.owners.filter((o) => o.access === 'waiting').length ?? 0
   const items = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
     { to: '/approvals', label: 'Approval queue', icon: CircleCheck, badge: waiting },
     { to: '/hotels', label: 'All hotels', icon: Building2 },
     { to: '/bookings', label: 'Bookings', icon: CalendarDays },
     { to: '/tax', label: 'Tax & GST', icon: Receipt },
-    { to: '/owners', label: 'Hotel owners', icon: Users },
+    { to: '/team', label: 'Hotel team', icon: Users },
+    { to: '/access', label: 'Team access', icon: KeyRound, badge: asking },
     { to: '/performance', label: 'Performance', icon: BarChart3 },
     { to: '/activity', label: 'Activity log', icon: History },
   ]
@@ -62,10 +64,10 @@ export default function Layout() {
 
       <div className="main">
         <header className="topbar">
-          <button type="button" className="icon-btn md:hidden" onClick={() => setOpen(true)} aria-label="Open the menu"><Menu size={20} /></button>
+          <button type="button" className="icon-btn shrink-0 md:hidden" onClick={() => setOpen(true)} aria-label="Open the menu"><Menu size={20} /></button>
           <HotelSearch />
-          <div className="ml-auto flex items-center gap-2">
-            {demo && <span className="chip dot hidden bg-[#FFF3DC] text-[#8A4B00] lg:inline-flex">Demo copy · nothing is saved online</span>}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {demo && <span className="chip dot hidden! bg-[#FFF3DC] text-[#8A4B00] lg:inline-flex!">Demo copy · nothing is saved online</span>}
             <button type="button" onClick={() => void reload()} className="icon-btn tip" aria-label="Refresh data">
               <RefreshCw size={18} className={loading ? 'animate-spin' : ''} />
               <span className="pop right" role="tooltip">Load the latest data</span>

@@ -65,6 +65,7 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .side-link.is-active:hover { color: #fff; }
 .side-dot { position: absolute; top: -3px; right: -4px; width: 8px; height: 8px; border-radius: 99px; background: #FF7A4D; box-shadow: 0 0 0 2px #0F2A4A; }
 .is-open .side-dot { display: none; }
+.is-active .side-dot { background: #fff; box-shadow: 0 0 0 2px #E4572E; }
 .side-foot { margin-top: auto; padding: 14px; border-top: 1px solid rgba(255,255,255,.07); }
 .side-pop { left: calc(100% + 14px) !important; bottom: auto !important; top: 50%; width: max-content !important; padding: 8px 12px !important; transform: translate(-4px, -50%) !important; font-weight: 700 !important; font-size: 13px !important; }
 .tip:hover .side-pop, .tip:focus-visible .side-pop { transform: translate(0, -50%) !important; }
@@ -136,6 +137,9 @@ body { margin: 0; -webkit-font-smoothing: antialiased; }
 .t tbody tr.clickable { cursor: pointer; }
 .t tbody tr.clickable:hover, .t tbody tr:hover { background: #FAFBFD; }
 
+/* A table that starts its card follows the card's rounded top corners. */
+.card.no-title .t thead th:first-child { border-top-left-radius: 21px; }
+.card.no-title .t thead th:last-child { border-top-right-radius: 21px; }
 .chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 700; white-space: nowrap; }
 .chip.dot::before { content: ''; width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
 
