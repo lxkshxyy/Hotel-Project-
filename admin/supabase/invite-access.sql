@@ -162,3 +162,11 @@ begin
 end $$;
 revoke all on function public.ask_access(text, text) from public;
 grant execute on function public.ask_access(text, text) to anon, authenticated;
+
+-- 7. Admin panel settings (for now only InnDesk's web address, used in the links). Admin only. -----
+create table if not exists public.admin_settings (key text primary key, value text not null, updated_at timestamptz not null default now());
+alter table public.admin_settings enable row level security;
+revoke all on public.admin_settings from anon, authenticated;
+grant select, insert, update on public.admin_settings to authenticated;
+drop policy if exists "Admins manage settings" on public.admin_settings;
+create policy "Admins manage settings" on public.admin_settings for all to authenticated using (public.is_admin()) with check (public.is_admin());

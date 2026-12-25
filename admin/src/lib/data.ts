@@ -62,6 +62,9 @@ export interface Person {
   token: string | null
 }
 
+/** Used until the admin saves another address on Team access. */
+const INNDESK_URL = ((import.meta.env.VITE_INNDESK_URL as string | undefined) || 'https://partner.trphotels.com').replace(/\/+$/, '')
+
 export interface Booking {
   id: string
   hotelSlug: string
@@ -123,6 +126,8 @@ export interface AdminData {
   reviews: Review[]
   actions: Action[]
   people: Person[]
+  /** Web address of InnDesk, without a slash at the end. */
+  inndeskUrl: string
   /** false until supabase/invite-access.sql has been run. */
   teamReady: boolean
   /** Tables the signed-in account could not read (before admin.sql, or a missing table). */
@@ -142,7 +147,7 @@ async function read<T>(table: string, blocked: string[], map: (r: Json) => T, or
 
 export async function loadAll(): Promise<AdminData> {
   const blocked: string[] = []
-  const [team, hotels, listings, ownerRows, bookings, verifications, payouts, reviews, actions] = await Promise.all([
+  const [team, hotels, listings, ownerRows, bookings, verifications, payouts, reviews, actions, settings] = await Promise.all([
     supabase.rpc('admin_team'),
     read<Hotel>('hotels', blocked, (r) => ({
       slug: r.slug,
@@ -171,6 +176,7 @@ export async function loadAll(): Promise<AdminData> {
     read<PayoutAccount>('partner_payout_accounts', blocked, (r) => ({ listingId: r.listing_id, status: r.status, bankName: r.bank_name, last4: r.account_last4 })),
     read<Review>('reviews', blocked, (r) => ({ hotelSlug: r.hotel_slug, rating: r.rating, createdAt: r.created_at })),
     read<Action>('admin_actions', blocked, (r) => ({ id: r.id, adminEmail: r.admin_email, hotelSlug: r.hotel_slug, action: r.action, note: r.note, createdAt: r.created_at }), 'created_at'),
+    read<{ key: string; value: string }>('admin_settings', [], (r) => ({ key: r.key, value: r.value })),
   ])
   // Only a missing function means the setup is not done; any other failure must be seen, not hidden.
   if (team.error && !/could not find|does not exist/i.test(team.error.message)) throw new Error(team.error.message)
@@ -185,7 +191,7 @@ export async function loadAll(): Promise<AdminData> {
     // The admin's own email is never shown in the panel.
     return t ? { ...o, email: t.status === 'admin' ? null : t.email, fullName: t.full_name ?? o.fullName, access: t.status as Access, lastSignIn: t.last_sign_in_at, decidedAt: t.decided_at } : o
   })
-  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, people, teamReady: !team.error && rows.every((t) => 'token' in t), blocked }
+  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, people, inndeskUrl: settings.find((s) => s.key === 'inndesk_url')?.value ?? INNDESK_URL, teamReady: !team.error && rows.every((t) => 'token' in t), blocked }
 }
 
 export async function reviewHotel(slug: string, decision: Approval, note: string) {
@@ -193,14 +199,26 @@ export async function reviewHotel(slug: string, decision: Approval, note: string
   if (error) throw new Error(error.message)
 }
 
-const INNDESK_URL = ((import.meta.env.VITE_INNDESK_URL as string | undefined) || 'https://partner.trphotels.com').replace(/\/+$/, '')
-export const accessLink = (token: string) => `${INNDESK_URL}/invite/${token}`
 
-/** Approves an email (new or already waiting) and returns the link to send to that person. */
+/** Remembers InnDesk's address for the links. Accepts "partner.example.com" or a full link. */
+export async function saveInndeskUrl(typed: string) {
+  let host = ''
+  try {
+    host = new URL(/^https?:\/\//i.test(typed.trim()) ? typed.trim() : `https://${typed.trim()}`).host
+  } catch {
+    /* handled below */
+  }
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(host)) throw new Error('Enter the InnDesk web address, for example partner.trpotels.com')
+  if (host === window.location.host) throw new Error('This is the admin panel’s address. Enter the InnDesk address.')
+  const { error } = await supabase.from('admin_settings').upsert({ key: 'inndesk_url', value: `https://${host}`, updated_at: new Date().toISOString() })
+  if (error) throw new Error(error.message)
+}
+
+/** Approves an email (new or already waiting) and returns the secret part of the link to send to that person. */
 export async function giveAccess(email: string, name = '') {
   const { data, error } = await supabase.rpc('admin_give_access', { p_email: email, p_name: name })
   if (error) throw new Error(error.message)
-  return accessLink(data as string)
+  return data as string
 }
 
 export async function removeAccess(email: string) {

@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Check, Copy, Mail, MessageCircle, UserPlus, X } from 'lucide-react'
 import { useAdmin } from '../context/Admin'
-import { accessLink, giveAccess, removeAccess, type Access, type Person } from '../lib/data'
+import { giveAccess, removeAccess, saveInndeskUrl, type Access, type Person } from '../lib/data'
 import { ago, day } from '../lib/format'
 import { AccessChip, Card, Empty, PageHead, PersonCell, TableBox } from '../components/ui'
 
@@ -14,7 +14,7 @@ const EMPTY: Record<Tab, string> = {
 }
 const inTab = (a: Access, t: Tab) => a === t || (t === 'approved' && a === 'admin')
 const nameOf = (p: Person) => p.fullName || p.email || 'This person'
-interface Given { email: string; name: string; link: string }
+interface Given { email: string; name: string; token: string }
 
 /** Who may list and update hotels in InnDesk. The admin gives access by email and sends that person their link. */
 export default function TeamAccess() {
@@ -47,8 +47,8 @@ export default function TeamAccess() {
   }
   const give = (to: string, who: string) => run(to, async () => {
     setGiven(null)
-    const link = await giveAccess(to, who)
-    setGiven({ email: to, name: who, link })
+    const token = await giveAccess(to, who)
+    setGiven({ email: to, name: who, token })
   })
   const remove = (p: Person) => run(p.email!, async () => {
     await removeAccess(p.email!)
@@ -74,7 +74,7 @@ export default function TeamAccess() {
     return (
       <>
         {p.access === 'approved'
-          ? <button type="button" disabled={!!busy} aria-label={`Get the link for ${nameOf(p)}`} onClick={() => (p.token ? setGiven({ email: key, name: p.fullName ?? '', link: accessLink(p.token) }) : void give(key, ''))} className="gb h-10 px-4 text-[13px]">{busy === key ? 'Getting…' : 'Get link'}</button>
+          ? <button type="button" disabled={!!busy} aria-label={`Get the link for ${nameOf(p)}`} onClick={() => (p.token ? setGiven({ email: key, name: p.fullName ?? '', token: p.token }) : void give(key, ''))} className="gb h-10 px-4 text-[13px]">{busy === key ? 'Getting…' : 'Get link'}</button>
           : <button type="button" disabled={!!busy} aria-label={`Give access to ${nameOf(p)}`} onClick={() => void give(key, p.fullName ?? '')} className="gp h-10 px-4 text-[13px]">{busy === key ? 'Saving…' : 'Give access'}</button>}
         {p.access !== 'blocked' && <button type="button" disabled={!!busy} aria-label={`${p.access === 'waiting' ? 'Refuse' : 'Remove access for'} ${nameOf(p)}`} onClick={() => setAsking(key)} className="gb h-10 px-4 text-[13px] text-bad">{p.access === 'waiting' ? 'Refuse' : 'Remove'}</button>}
       </>
@@ -100,7 +100,7 @@ export default function TeamAccess() {
               </label>
               <button type="submit" disabled={!!busy} className="gp inline-flex h-12 items-center gap-2 px-6 text-[15px]"><UserPlus size={18} aria-hidden /> Give access</button>
             </form>
-            {given && <LinkBox key={given.link} g={given} onClose={() => setGiven(null)} />}
+            {given && <LinkBox key={given.token} g={given} site={d.inndeskUrl} onSite={reload} onClose={() => setGiven(null)} />}
           </Card>
           <p role="status" className={`m-0 text-sm font-bold empty:hidden ${msg?.ok ? 'text-[#137A45]' : 'text-bad'}`}>{msg?.text}</p>
 
@@ -153,13 +153,28 @@ export default function TeamAccess() {
 }
 
 /** The link to send, with ways to send it. */
-function LinkBox({ g, onClose }: { g: Given; onClose: () => void }) {
+function LinkBox({ g, site, onSite, onClose }: { g: Given; site: string; onSite: () => Promise<unknown>; onClose: () => void }) {
+  const link = `${site}/invite/${g.token}`
   const box = useRef<HTMLInputElement>(null)
   const [copied, setCopied] = useState(false)
-  const text = `Hi${g.name ? ` ${g.name}` : ''}, you now have access to TRPOTELS InnDesk. Open this link and sign in with ${g.email}: ${g.link}`
+  const [address, setAddress] = useState<string | null>(null)
+  const [bad, setBad] = useState('')
+  async function saveAddress(e: FormEvent) {
+    e.preventDefault()
+    setBad('')
+    try {
+      await saveInndeskUrl(address ?? '')
+      await onSite()
+      setAddress(null)
+      setCopied(false)
+    } catch (x) {
+      setBad(x instanceof Error ? x.message : 'Could not save')
+    }
+  }
+  const text = `Hi${g.name ? ` ${g.name}` : ''}, you now have access to TRPOTELS InnDesk. Open this link and sign in with ${g.email}: ${link}`
   async function copy() {
     try {
-      await navigator.clipboard.writeText(g.link)
+      await navigator.clipboard.writeText(link)
       setCopied(true)
     } catch {
       box.current?.select()
@@ -173,12 +188,22 @@ function LinkBox({ g, onClose }: { g: Given; onClose: () => void }) {
         <button type="button" onClick={onClose} aria-label="Close" className="-mt-1 -mr-1 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#0F5C34] hover:bg-white"><X size={17} /></button>
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-2.5">
-        <input ref={box} readOnly value={g.link} aria-label="Access link" onFocus={(e) => e.target.select()} className="h-11 min-w-[220px] flex-1 rounded-[14px] border border-[#BFE7CF] bg-white px-4 text-[13px] font-semibold text-ink" />
+        <input ref={box} readOnly value={link} aria-label="Access link" onFocus={(e) => e.target.select()} className="h-11 min-w-[220px] flex-1 rounded-[14px] border border-[#BFE7CF] bg-white px-4 text-[13px] font-semibold text-ink" />
         <button type="button" onClick={() => void copy()} className="gp inline-flex h-11 items-center gap-2 px-5 text-sm">{copied ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />} {copied ? 'Copied' : 'Copy link'}</button>
         <a href={`https://wa.me/?text=${encodeURIComponent(text)}`} target="_blank" rel="noreferrer" className="gb inline-flex h-11 items-center gap-2 px-4 text-sm text-navy no-underline"><MessageCircle size={16} aria-hidden /> WhatsApp</a>
         <a href={`mailto:${g.email}?subject=${encodeURIComponent('Your access to TRPOTELS InnDesk')}&body=${encodeURIComponent(text)}`} className="gb inline-flex h-11 items-center gap-2 px-4 text-sm text-navy no-underline"><Mail size={16} aria-hidden /> Email</a>
       </div>
       <p className="mt-2.5 mb-0 text-[13px] font-medium text-[#2B5A41]">The link works only for <b className="break-all">{g.email}</b>. When they open it, InnDesk sends a 6-digit code to that email and they are in. No password.</p>
+      {address === null ? (
+        <p className="mt-1 mb-0 text-[13px] font-medium text-[#2B5A41]">InnDesk address: <b className="break-all">{site.replace('https://', '')}</b> <button type="button" onClick={() => setAddress(site.replace('https://', ''))} className="cursor-pointer font-bold text-[#0F5C34] underline">Change</button></p>
+      ) : (
+        <form onSubmit={(e) => void saveAddress(e)} noValidate className="mt-2.5 flex flex-wrap items-center gap-2.5">
+          <input autoFocus value={address} onChange={(e) => setAddress(e.target.value)} aria-label="InnDesk web address" aria-invalid={!!bad} className="h-10 min-w-[200px] flex-1 rounded-[14px] border border-[#BFE7CF] bg-white px-4 text-[13px] font-semibold text-ink" />
+          <button type="submit" className="gb h-10 px-4 text-[13px]">Save address</button>
+          <button type="button" onClick={() => { setAddress(null); setBad('') }} className="gb h-10 px-4 text-[13px]">Cancel</button>
+          {bad && <p role="alert" className="m-0 w-full text-[13px] font-bold text-bad">{bad}</p>}
+        </form>
+      )}
     </section>
   )
 }
