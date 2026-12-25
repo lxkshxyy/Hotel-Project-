@@ -41,7 +41,7 @@ export default function TeamAccess() {
 
   const buttons = (o: Owner) => {
     const who = o.fullName || o.email
-    if (o.access === 'admin') return <span className="text-xs font-semibold text-muted">Admin login</span>
+    if (o.access === 'admin') return <span className="text-xs font-semibold text-muted">Always on</span>
     if (asking === o.id) return (
       <>
         <button type="button" autoFocus disabled={!!busy} onClick={() => void decide(o, 'blocked')} className="gb h-10 px-4 text-[13px] text-bad">{busy === o.id ? 'Removing…' : 'Yes, remove'}</button>

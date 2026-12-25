@@ -83,7 +83,7 @@ export function PersonCell({ o, plain }: { o?: Owner; plain?: boolean }) {
       {!plain && <Thumb name={name} size={40} />}
       <span className="min-w-0">
         <span className="block font-bold">{name}</span>
-        {o.email && <span className="block text-xs font-medium break-all text-muted">{o.email}</span>}
+        {(o.email || o.access === 'admin') && <span className="block text-xs font-medium break-all text-muted">{o.email ?? 'Admin login'}</span>}
       </span>
     </span>
   )

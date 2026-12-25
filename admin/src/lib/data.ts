@@ -162,7 +162,8 @@ export async function loadAll(): Promise<AdminData> {
   const byId = new Map<string, Json>(((team.data ?? []) as Json[]).map((t) => [t.id, t]))
   const owners = ownerRows.map((o) => {
     const t = byId.get(o.id)
-    return t ? { ...o, email: t.email, fullName: t.full_name ?? o.fullName, access: t.status as Access, lastSignIn: t.last_sign_in_at, decidedAt: t.decided_at } : o
+    // The admin's own email is never shown in the panel.
+    return t ? { ...o, email: t.status === 'admin' ? null : t.email, fullName: t.full_name ?? o.fullName, access: t.status as Access, lastSignIn: t.last_sign_in_at, decidedAt: t.decided_at } : o
   })
   return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, teamReady: !team.error, blocked }
 }
