@@ -42,6 +42,7 @@ const router = makeRouter([
   { path: '/', element: <Landing /> },
   { path: '/login', element: <Landing /> },
   { path: '/signup', element: <Landing /> },
+  { path: '/invite/:token', element: <Landing /> },
   { path: '/welcome', element: <Navigate to="/app" replace /> },
   {
     path: '/app',

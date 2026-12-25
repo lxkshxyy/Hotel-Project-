@@ -15,8 +15,8 @@ export const articles: Article[] = [
     topic: 'account',
     title: 'InnDesk sign-in and your account',
     body: [
-      `InnDesk is where you list and manage your properties on ${m}. You sign in with the email and password you chose when you created your account.`,
-      { steps: ['Open InnDesk and enter your email and password.', 'Forgot your password? Choose “Forgot password” and follow the code we email you.', 'To change your password later, open the menu under your name (top right) and choose “Change password”.'] },
+      `InnDesk is where you list and manage your properties on ${m}. Only people the ${m} admin has given access to can open it, and there is no password.`,
+      { steps: ['Open the link the admin sent you, or open InnDesk and enter the same email.', 'We email you a 6-digit code. Type it in and your panel opens.', 'No access yet? Choose “Ask for access” and the admin gets your request.'] },
       { tip: 'Keep your email address up to date: booking alerts, sign-in codes and payout notices are sent there.' },
     ],
   },
