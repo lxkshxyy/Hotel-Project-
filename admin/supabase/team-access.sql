@@ -98,3 +98,26 @@ create policy "Listing access to delete files" on storage.objects as restrictive
 drop policy if exists "Owners read bookings at their hotels" on public.bookings;
 create policy "Owners read bookings at their hotels" on public.bookings for select
   using (public.can_list_hotels() and exists (select 1 from public.hotels h where h.slug = bookings.hotel_slug and h.owner_id = auth.uid()));
+
+-- 6. Keep the admin's email out of the hotel records that the public website reads. ----------------
+-- Who decided is still kept in the activity log, which only admins can read.
+create or replace function public.admin_review_hotel(p_slug text, p_decision text, p_note text default null)
+returns void language plpgsql security definer set search_path = public as $$
+declare who text;
+begin
+  if not public.is_admin() then raise exception 'Only an admin can review hotels'; end if;
+  if p_decision not in ('approved', 'changes', 'rejected', 'pending') then raise exception 'Unknown decision %', p_decision; end if;
+  select email into who from public.admin_users where user_id = auth.uid();
+  update public.hotels set approval = p_decision, approval_note = nullif(trim(p_note), ''),
+    reviewed_at = now(), reviewed_by = 'admin' where slug = p_slug;
+  if not found then raise exception 'No hotel %', p_slug; end if;
+  insert into public.admin_actions (admin_id, admin_email, hotel_slug, action, note)
+  values (auth.uid(), who, p_slug, p_decision, nullif(trim(p_note), ''));
+end $$;
+
+-- The approval guard puts these fields back on normal edits, so it is paused for this one clean-up.
+do $$ begin
+  alter table public.hotels disable trigger hotels_guard_approval;
+  update public.hotels set reviewed_by = 'admin' where reviewed_by like '%@%';
+  alter table public.hotels enable trigger hotels_guard_approval;
+end $$;
