@@ -20,7 +20,21 @@ export const demoStorage = {
 }
 const json = (body: unknown, status = 200) => new Response(body == null ? null : JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } })
 
+/* The demo file shows this panel and InnDesk side by side; the page around them passes the access list between the two. */
+const share = () => globalThis.parent?.postMessage({ demoPeople: data.admin_team ?? [] }, '*')
+let linked = false
+function link() {
+  linked = true
+  if (globalThis.parent !== globalThis.window) setTimeout(share)
+  globalThis.addEventListener('message', (e: MessageEvent) => {
+    if (e.source !== globalThis.parent || !Array.isArray(e.data?.demoPeople)) return
+    data.admin_team = e.data.demoPeople
+    document.querySelector<HTMLButtonElement>('[aria-label="Refresh data"]')?.click()
+  })
+}
+
 export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  if (!linked) link()
   const u = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url)
   const p = u.pathname
   if (p.startsWith('/auth/')) return json(p.endsWith('/user') ? user : session)
@@ -38,12 +52,19 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
       const h = (data.hotels ?? []).find((x) => x.slug === body.p_slug)
       if (h) Object.assign(h, { approval: body.p_decision, approval_note: body.p_note ?? null, reviewed_at: new Date().toISOString(), reviewed_by: 'admin' })
     }
-    if (p.endsWith('/admin_team')) return json(structuredClone(data.admin_team ?? []))
-    if (p.endsWith('/admin_set_access')) {
-      const t = (data.admin_team ?? []).find((x) => x.id === body.p_user)
+    const people = data.admin_team ?? (data.admin_team = [])
+    if (p.endsWith('/admin_team')) return json(structuredClone(people))
+    if (p.endsWith('/admin_give_access') || p.endsWith('/admin_remove_access')) {
+      const give = p.endsWith('/admin_give_access')
+      const email = String(body.p_email).trim().toLowerCase()
       const at = new Date().toISOString()
-      if (t) Object.assign(t, { status: body.p_status, decided_at: at })
-      data.admin_actions = [{ id: Date.now(), action: body.p_status === 'approved' ? 'access_given' : 'access_removed', note: `${t?.full_name} · ${t?.email}`, created_at: at }, ...(data.admin_actions ?? [])]
+      let t = people.find((x) => x.email === email)
+      if (!t) people.unshift(t = { id: null, email, full_name: null, requested_at: at, last_sign_in_at: null })
+      const token = give ? t.token || crypto.getRandomValues(new Uint32Array(4)).join('') : null
+      Object.assign(t, { status: give ? 'approved' : 'blocked', token, decided_at: at, full_name: body.p_name || t.full_name })
+      data.admin_actions = [{ id: Date.now(), action: give ? 'access_given' : 'access_removed', note: [t.full_name, email].filter(Boolean).join(' · '), created_at: at }, ...(data.admin_actions ?? [])]
+      share()
+      return json(token)
     }
     return new Response(null, { status: 204 })
   }

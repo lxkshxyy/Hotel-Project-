@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeft, BedDouble, Building2, ChevronDown, ChevronRight, CircleUserRound, KeyRound } from 'lucide-react'
+import { ArrowLeft, BedDouble, Building2, ChevronDown, ChevronRight, CircleUserRound } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { site } from '../config/site'
@@ -9,7 +9,6 @@ import { propertyMenu, type MenuItem } from '../lib/propertyMenu'
 import { listDisputes } from '../lib/store'
 import { isDemoMode } from '../lib/supabase'
 import { AccessGate } from './AccessGate'
-import { ChangePassword } from './Auth'
 import { UnsavedGuard } from './DiscardDialog'
 import { NavIcon } from './navIcons'
 import { PropertyBar } from './PropertyBar'
@@ -33,7 +32,6 @@ function ProfileMenu() {
   const { owner, signOut } = useSession()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const [pw, setPw] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
@@ -66,20 +64,6 @@ function ProfileMenu() {
               </span>
               <ChevronRight className="h-4 w-4 text-ink-500" aria-hidden="true" />
             </Link>
-            <button
-              type="button"
-              role="menuitem"
-              onClick={() => {
-                setOpen(false)
-                setPw(true)
-              }}
-              className="flex w-full items-center justify-between px-4 py-4 text-left text-[15px] font-bold text-ink-900 hover:bg-paper"
-            >
-              <span className="flex items-center gap-2">
-                <KeyRound className="h-4 w-4 text-ink-500" aria-hidden="true" /> Change password
-              </span>
-              <ChevronRight className="h-4 w-4 text-ink-500" aria-hidden="true" />
-            </button>
             <div className="mx-4 border-t border-line" />
             <button
               type="button"
@@ -95,7 +79,6 @@ function ProfileMenu() {
           </motion.div>
         )}
       </AnimatePresence>
-      <ChangePassword open={pw} onClose={() => setPw(false)} />
     </div>
   )
 }

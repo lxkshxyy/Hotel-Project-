@@ -48,6 +48,20 @@ export interface Owner {
   createdAt: string | null
 }
 
+/** Anyone on the Team access page: asked for access, was given it by email, or has signed in to InnDesk. */
+export interface Person {
+  /** Null until their first login. */
+  id: string | null
+  /** Null for the admin, whose email is never shown. */
+  email: string | null
+  fullName: string | null
+  access: Access
+  askedAt: string | null
+  lastSignIn: string | null
+  /** Secret part of the link that lets this person in. */
+  token: string | null
+}
+
 export interface Booking {
   id: string
   hotelSlug: string
@@ -108,7 +122,8 @@ export interface AdminData {
   payouts: PayoutAccount[]
   reviews: Review[]
   actions: Action[]
-  /** false until supabase/team-access.sql has been run. */
+  people: Person[]
+  /** false until supabase/invite-access.sql has been run. */
   teamReady: boolean
   /** Tables the signed-in account could not read (before admin.sql, or a missing table). */
   blocked: string[]
@@ -159,13 +174,18 @@ export async function loadAll(): Promise<AdminData> {
   ])
   // Only a missing function means the setup is not done; any other failure must be seen, not hidden.
   if (team.error && !/could not find|does not exist/i.test(team.error.message)) throw new Error(team.error.message)
-  const byId = new Map<string, Json>(((team.data ?? []) as Json[]).map((t) => [t.id, t]))
+  const rows = (team.data ?? []) as Json[]
+  const byId = new Map<string, Json>(rows.map((t) => [t.id, t]))
+  const people = rows.map((t): Person => ({
+    id: t.id, email: t.status === 'admin' ? null : t.email, fullName: t.full_name, access: t.status,
+    askedAt: t.requested_at, lastSignIn: t.last_sign_in_at, token: t.token ?? null,
+  }))
   const owners = ownerRows.map((o) => {
     const t = byId.get(o.id)
     // The admin's own email is never shown in the panel.
     return t ? { ...o, email: t.status === 'admin' ? null : t.email, fullName: t.full_name ?? o.fullName, access: t.status as Access, lastSignIn: t.last_sign_in_at, decidedAt: t.decided_at } : o
   })
-  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, teamReady: !team.error, blocked }
+  return { hotels, listings, owners, bookings, verifications, payouts, reviews, actions, people, teamReady: !team.error && rows.every((t) => 'token' in t), blocked }
 }
 
 export async function reviewHotel(slug: string, decision: Approval, note: string) {
@@ -173,8 +193,18 @@ export async function reviewHotel(slug: string, decision: Approval, note: string
   if (error) throw new Error(error.message)
 }
 
-export async function setAccess(userId: string, status: 'approved' | 'blocked') {
-  const { error } = await supabase.rpc('admin_set_access', { p_user: userId, p_status: status })
+const INNDESK_URL = ((import.meta.env.VITE_INNDESK_URL as string | undefined) || 'https://partner.trphotels.com').replace(/\/+$/, '')
+export const accessLink = (token: string) => `${INNDESK_URL}/invite/${token}`
+
+/** Approves an email (new or already waiting) and returns the link to send to that person. */
+export async function giveAccess(email: string, name = '') {
+  const { data, error } = await supabase.rpc('admin_give_access', { p_email: email, p_name: name })
+  if (error) throw new Error(error.message)
+  return accessLink(data as string)
+}
+
+export async function removeAccess(email: string) {
+  const { error } = await supabase.rpc('admin_remove_access', { p_email: email })
   if (error) throw new Error(error.message)
 }
 

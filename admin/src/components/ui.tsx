@@ -75,7 +75,7 @@ export function AccessChip({ a }: { a: Access }) {
 }
 
 /** Name and sign-in email of the person who uses an InnDesk login. */
-export function PersonCell({ o, plain }: { o?: Owner; plain?: boolean }) {
+export function PersonCell({ o, plain }: { o?: Pick<Owner, 'fullName' | 'email' | 'access'>; plain?: boolean }) {
   if (!o) return <span className="text-muted">—</span>
   const name = o.fullName || o.email?.split('@')[0] || 'No name'
   return (

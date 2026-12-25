@@ -1,3 +1,4 @@
+import { UserPlus } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useAdmin } from '../context/Admin'
 import { ago, day } from '../lib/format'
@@ -10,7 +11,7 @@ export default function Team() {
   return (
     <>
       <PageHead title="Hotel team" sub={`${d.owners.length} ${d.owners.length === 1 ? 'person lists' : 'people list'} hotels through InnDesk`}
-        right={<Link to="/access" className="gb inline-flex h-11 items-center px-5 text-sm text-navy no-underline">Manage access</Link>} />
+        right={<Link to="/access" className="gp inline-flex h-11 items-center gap-2 px-5 text-sm no-underline"><UserPlus size={17} aria-hidden /> Give access</Link>} />
       <Card>
         {d.owners.length === 0 ? <Empty>Nobody has signed in to InnDesk yet.</Empty> : (
           <TableBox>

@@ -7,7 +7,7 @@ type Access = 'approved' | 'waiting' | 'blocked'
 
 /**
  * A login can list and update hotels only after the TRPOTELS admin approves it (admin panel → Team access).
- * The database enforces this (admin/supabase/team-access.sql); this screen only explains it. If the check can't
+ * The database enforces this (admin/supabase/invite-access.sql); this screen only explains it. If the check can't
  * be made, the panel opens and the database still refuses changes from a login without access.
  */
 export function AccessGate({ children }: { children: ReactNode }) {

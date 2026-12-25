@@ -13,7 +13,7 @@ export default function Layout() {
   const [open, setOpen] = useState(false)
   const loc = useLocation()
   const waiting = data?.hotels.filter((h) => h.approval === 'pending').length ?? 0
-  const asking = data?.owners.filter((o) => o.access === 'waiting').length ?? 0
+  const asking = data?.people.filter((o) => o.access === 'waiting').length ?? 0
   const items = [
     { to: '/', label: 'Overview', icon: LayoutGrid, end: true },
     { to: '/approvals', label: 'Approval queue', icon: CircleCheck, badge: waiting },
