@@ -11,7 +11,7 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 export const isDemoMode = !url || !anonKey
 
 /**
- * InnDesk signs in only with a password or a 6-digit code typed into the page. A link from an auth
+ * InnDesk signs in only with a 6-digit code typed into the page. A link from an auth
  * email (reset password, confirm signup, magic link) must never sign anyone in, so the tokens such a
  * link puts in the address are ignored and wiped. `authLinkUsed` tells the page to explain this.
  */

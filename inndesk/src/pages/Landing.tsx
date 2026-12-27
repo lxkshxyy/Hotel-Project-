@@ -1,13 +1,12 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { BedDouble, CalendarRange, Camera, ShieldCheck, Wallet } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { CreateAccount, ForgotPassword, SignInCard } from '../components/Auth'
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { AccessCard } from '../components/AccessCard'
 import { Mark } from '../components/ui'
 import { site } from '../config/site'
 import { useSession } from '../context/Session'
 import { inr } from '../lib/format'
-import { authLinkUsed } from '../lib/supabase'
 
 const pct = (n: number) => `${Math.round(n * 100)}%`
 
@@ -75,14 +74,17 @@ const stats = [
 export default function Landing() {
   const { user, owner } = useSession()
   const navigate = useNavigate()
-  const { pathname } = useLocation()
   const [params] = useSearchParams()
   const next = params.get('next')
   const after = next && next.startsWith('/app') ? next : '/app'
-  const [create, setCreate] = useState<{ open: boolean; email: string }>({ open: pathname === '/signup', email: '' })
-  // Someone opened a link from an auth email: links don't sign in here, so offer the code instead.
-  const [forgot, setForgot] = useState<{ open: boolean; email: string }>({ open: authLinkUsed === 'recovery', email: '' })
-  const listNew = () => (user ? navigate('/app/properties?new=1') : setCreate({ open: true, email: '' }))
+  const { token } = useParams()
+  // Nobody signs up by themselves: without a login, the buttons lead to the access card.
+  const start = () => {
+    if (user) return navigate('/app/properties?new=1')
+    const card = document.getElementById('access')
+    card?.scrollIntoView({ block: 'center' })
+    card?.querySelector<HTMLElement>('input, button')?.focus({ preventScroll: true })
+  }
 
   return (
     <div className="bg-paper">
@@ -106,8 +108,8 @@ export default function Landing() {
                 Open panel
               </Link>
             )}
-            <button type="button" onClick={listNew} className="btn min-h-10 bg-white px-3 text-[14px] text-pine-800 hover:bg-pine-50 sm:px-4 sm:text-[15px]">
-              List new property for free
+            <button type="button" onClick={start} className="btn min-h-10 bg-white px-3 text-[14px] text-pine-800 hover:bg-pine-50 sm:px-4 sm:text-[15px]">
+              {user ? 'List new property for free' : 'Ask for access'}
             </button>
           </nav>
         </header>
@@ -132,7 +134,7 @@ export default function Landing() {
             <p className="mt-4 text-[15px] text-white/80">Free to list. Your property goes live once the checks pass.</p>
           </div>
           <div className="flex justify-center lg:justify-end">
-            {user && owner ? (
+            {user && owner && !token ? (
               <div className="w-full max-w-[440px] rounded-2xl bg-pine-950/45 p-8 text-center shadow-[0_24px_60px_rgba(0,0,0,0.35)] ring-1 ring-white/20 backdrop-blur-xl">
                 <h2 className="text-[22px] font-black">Welcome back, {owner.fullName.split(' ')[0]}</h2>
                 <p className="mt-1 text-white/80">Signed in as {user.email}</p>
@@ -141,7 +143,7 @@ export default function Landing() {
                 </Link>
               </div>
             ) : (
-              <SignInCard onSignedIn={() => navigate(after, { replace: true })} onCreate={(email) => setCreate({ open: true, email })} onForgot={(email) => setForgot({ open: true, email })} />
+              <AccessCard key={token} token={token} onSignedIn={() => navigate(after, { replace: true })} />
             )}
           </div>
         </div>
@@ -156,13 +158,10 @@ export default function Landing() {
         ))}
       </div>
 
-      <CreateAccount open={create.open} presetEmail={create.email} onClose={() => setCreate({ open: false, email: '' })} onDone={() => navigate(after, { replace: true })} />
-      <ForgotPassword open={forgot.open} presetEmail={forgot.email} notice={authLinkUsed === 'recovery' ? 'For your security, links in emails don’t sign you in to InnDesk. Enter your email, then type the 6-digit code we send you.' : undefined} onClose={() => setForgot({ open: false, email: '' })} onDone={() => navigate(after, { replace: true })} />
-
       <div className="h-16" />
       <section id="how" className="border-y border-line bg-white">
         <div className="container-page grid gap-10 py-16 lg:grid-cols-[1fr_2fr]">
-          <h2 className="text-[32px] leading-tight font-bold text-pine-950">From sign-up to your first booking</h2>
+          <h2 className="text-[32px] leading-tight font-bold text-pine-950">From getting access to your first booking</h2>
           <ol className="grid gap-8 sm:grid-cols-3">
             {[
               { t: 'Add your property', d: 'Details, location pin, amenities, room types with prices, photos and policies. Most owners finish in about 20 minutes.' },
@@ -248,8 +247,8 @@ export default function Landing() {
             <h2 className="text-2xl font-bold text-pine-950">Ready to list?</h2>
             <p className="text-ink-700">Have your room prices, a few photos and your address handy.</p>
           </div>
-          <button type="button" onClick={listNew} className="btn-primary min-h-12 px-6 text-base">
-            List your property
+          <button type="button" onClick={start} className="btn-primary min-h-12 px-6 text-base">
+            {user ? 'List your property' : 'Ask for access'}
           </button>
         </div>
       </section>
