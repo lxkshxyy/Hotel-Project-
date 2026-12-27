@@ -199,6 +199,17 @@ export async function reviewHotel(slug: string, decision: Approval, note: string
   if (error) throw new Error(error.message)
 }
 
+/** Stays still to come. An unpaid online booking counts only while the guest may still be paying (same rule as delete-hotel.sql). */
+export function upcomingBookings(slug: string, data: AdminData) {
+  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+  return data.bookings.filter((b) => b.hotelSlug === slug && b.status !== 'cancelled' && b.checkOut >= today
+    && (b.status !== 'pending' || Date.now() - new Date(b.createdAt).getTime() < 7_200_000)).length
+}
+
+export async function deleteHotel(slug: string) {
+  const { error } = await supabase.rpc('admin_delete_hotel', { p_slug: slug })
+  if (error) throw new Error(/could not find/i.test(error.message) ? 'Delete is not switched on yet. Run delete-hotel.sql once in the Supabase SQL editor.' : error.message)
+}
 
 /** Remembers InnDesk's address for the links. Accepts "partner.example.com" or a full link. */
 export async function saveInndeskUrl(typed: string) {

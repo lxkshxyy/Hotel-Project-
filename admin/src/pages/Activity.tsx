@@ -2,7 +2,7 @@ import { useAdmin } from '../context/Admin'
 import { day } from '../lib/format'
 import { Card, Empty, PageHead } from '../components/ui'
 
-const WORD: Record<string, string> = { approved: 'Approved', changes: 'Asked for changes', rejected: 'Rejected / took down', pending: 'Moved back to waiting', edited: 'Edited details', access_given: 'Gave access', access_removed: 'Removed access' }
+const WORD: Record<string, string> = { approved: 'Approved', changes: 'Asked for changes', rejected: 'Rejected / took down', pending: 'Moved back to waiting', edited: 'Edited details', deleted: 'Deleted the hotel', access_given: 'Gave access', access_removed: 'Removed access' }
 
 export default function Activity() {
   const { data } = useAdmin()
@@ -18,9 +18,9 @@ export default function Activity() {
               {d.actions.map((a) => (
                 <tr key={a.id}>
                   <td className="whitespace-nowrap">{day(a.createdAt)}</td>
-                  <th scope="row">{a.hotelSlug ? d.hotels.find((h) => h.slug === a.hotelSlug)?.name ?? a.hotelSlug : a.note}</th>
+                  <th scope="row">{a.hotelSlug && a.action !== 'deleted' ? d.hotels.find((h) => h.slug === a.hotelSlug)?.name ?? a.hotelSlug : a.note}</th>
                   <td>{WORD[a.action] ?? a.action}</td>
-                  <td className="text-muted">{(a.hotelSlug && a.note) || '—'}</td>
+                  <td className="text-muted">{(a.hotelSlug && a.action !== 'deleted' && a.note) || '—'}</td>
                 </tr>
               ))}
             </tbody>

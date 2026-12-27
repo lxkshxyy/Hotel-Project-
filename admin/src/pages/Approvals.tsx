@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ExternalLink, Pencil } from 'lucide-react'
+import DeleteHotel from '../components/DeleteHotel'
 import { useAdmin } from '../context/Admin'
 import { Thumb } from '../components/Layout'
 import { checklist, doneCount, listingFor, ownerFor, reviewHotel, type Approval, type Hotel } from '../lib/data'
@@ -53,7 +54,7 @@ export default function Approvals() {
       <div className="flex flex-wrap items-start gap-5">
         <Card className="min-w-0 flex-[999_1_520px]">
           {rows.length === 0 ? <Empty>No hotels here.</Empty> : (
-            <table className="t">
+            <div className="max-lg:overflow-x-auto"><table className="t">
               <thead><tr><th scope="col" style={{ width: '36%' }}>Hotel</th><th scope="col" style={{ width: '18%' }}>Updated</th><th scope="col" style={{ width: '26%' }}>Details filled</th><th scope="col" style={{ width: '20%' }}>Live</th></tr></thead>
               <tbody>
                 {rows.map((h) => {
@@ -69,7 +70,7 @@ export default function Approvals() {
                   )
                 })}
               </tbody>
-            </table>
+            </table></div>
           )}
         </Card>
         {current && <Review key={current.slug} hotel={current} />}
@@ -163,6 +164,7 @@ function Review({ hotel }: { hotel: Hotel }) {
           View on trpotels.com <ExternalLink size={14} aria-hidden />
         </a>
       )}
+      <DeleteHotel hotel={hotel} label="Delete this hotel" className="cursor-pointer self-start text-sm font-bold text-bad hover:underline" />
     </section>
   )
 }

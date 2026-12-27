@@ -48,6 +48,11 @@ export async function demoFetch(input: RequestInfo | URL, init?: RequestInit): P
       const l = (data.partner_listings ?? []).find((x) => x.id === body.p_listing_id)
       if (l && body.p_listing) l.data = body.p_listing
     }
+    if (p.endsWith('/admin_delete_hotel')) {
+      const h = (data.hotels ?? []).find((x) => x.slug === body.p_slug)
+      for (const t of ['hotels', 'partner_listings']) data[t] = (data[t] ?? []).filter((x) => x.slug !== body.p_slug)
+      data.admin_actions = [{ id: Date.now(), action: 'deleted', hotel_slug: body.p_slug, note: [h?.name, h?.city].filter(Boolean).join(' · '), created_at: new Date().toISOString() }, ...(data.admin_actions ?? [])]
+    }
     if (p.endsWith('/admin_review_hotel')) {
       const h = (data.hotels ?? []).find((x) => x.slug === body.p_slug)
       if (h) Object.assign(h, { approval: body.p_decision, approval_note: body.p_note ?? null, reviewed_at: new Date().toISOString(), reviewed_by: 'admin' })
